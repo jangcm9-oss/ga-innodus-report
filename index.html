@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a3557">
+<title>GA INNODUS 현안보고</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+:root{
+  --pr:#1a3557;--pr2:#254d80;--ac:#e8a020;
+  --bg:#f4f6f9;--card:#fff;--bd:#dde3ed;
+  --tx:#1a2332;--tm:#6b7a8d;--tl:#9aa4b2;
+  --ok:#1a7a4a;--ok2:#e6f4ed;
+  --wn:#b06010;--wn2:#fef3e2;
+  --er:#b02020;--er2:#fdeaea;
+  --in:#1a5a8a;--in2:#e6f0fa;
+  --pu:#4a2d8a;--pu2:#ede8fa;
+  --ec:#0a6640;--ec2:#e0f5eb;  /* 이앤씨 색상 */
+  --r:10px;--sh:0 2px 12px rgba(26,53,87,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;min-height:100vh;}
+
+.hd{background:var(--pr);color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.logo{font-size:15px;font-weight:700;letter-spacing:-.3px;}
+.logo span{color:var(--ac);}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.hd-mode{font-size:11px;opacity:.7;}
+.admin-btn{padding:5px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:11px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+
+.nav{background:var(--pr2);display:flex;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nb{padding:10px 16px;color:rgba(255,255,255,.6);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;flex-shrink:0;}
+.nb.on{color:#fff;border-bottom-color:var(--ac);}
+
+.sc{display:none;padding:14px;}
+.sc.on{display:block;}
+
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;gap:12px;}
+.spinner{width:34px;height:34px;border:3px solid var(--bd);border-top-color:var(--pr);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:13px;color:var(--tm);}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:12px;}
+.ch{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:#f8f9fc;}
+.ct{font-size:13px;font-weight:700;color:var(--pr);}
+
+/* SITE SELECTOR */
+.ss-wrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px;}
+.ss-lbl{font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px;margin-bottom:8px;}
+.sc-chip{padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;cursor:pointer;text-align:center;line-height:1.4;color:var(--tx);transition:all .15s;background:#fff;}
+.sc-chip:hover{border-color:var(--pr2);background:var(--in2);}
+.sc-chip.sel{border-color:var(--pr);background:var(--pr);color:#fff;font-weight:500;}
+.sc-chip.sel.ec-chip{border-color:var(--ec);background:var(--ec);}
+.sc-chip .cc{font-size:9px;opacity:.6;display:block;margin-top:1px;}
+.sc-chip.sel .cc{opacity:.75;}
+.div-sep{font-size:11px;font-weight:700;color:var(--tm);padding:8px 0 4px;display:flex;align-items:center;gap:6px;}
+.div-sep::after{content:'';flex:1;height:1px;background:var(--bd);}
+.div-sep.ec{color:var(--ec);}
+
+/* 부문 구분 배지 */
+.div-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;margin-left:5px;}
+.div-badge.h{background:var(--in2);color:var(--in);}
+.div-badge.g{background:var(--ok2);color:var(--ok);}
+.div-badge.e{background:var(--ec2);color:var(--ec);}
+
+.wb{background:var(--in2);border:1px solid #b8d4ee;border-radius:8px;padding:10px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.wb-lbl{font-size:11px;color:var(--in);font-weight:500;}
+.wb-site{font-size:14px;font-weight:700;color:var(--pr);}
+
+.sec-blk{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden;}
+.sec-hd{padding:10px 13px;background:#f0f3f8;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.sec-n{width:22px;height:22px;background:var(--pr);color:#fff;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-t{font-size:12px;font-weight:700;color:var(--pr);flex:1;}
+.sec-bd{padding:11px 13px;}
+.prev-box{background:#fffbf0;border:1px solid #f0d890;border-radius:7px;padding:8px 10px;margin-bottom:7px;}
+.prev-hd{font-size:10px;font-weight:700;color:var(--wn);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+.prev-txt{font-size:11px;color:#6b5a20;line-height:1.7;white-space:pre-wrap;}
+.lpb{width:100%;padding:7px;background:var(--wn2);border:1px solid #f0c060;border-radius:6px;font-size:11px;font-weight:500;color:var(--wn);cursor:pointer;margin-bottom:7px;text-align:center;font-family:'Noto Sans KR',sans-serif;}
+.lpb.done{background:#e8f5ee;border-color:#80c8a0;color:var(--ok);}
+textarea.tf{width:100%;min-height:74px;border:1.5px solid var(--bd);border-radius:8px;padding:8px 10px;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:var(--tx);resize:vertical;line-height:1.7;background:#fff;}
+textarea.tf:focus{outline:none;border-color:var(--pr2);box-shadow:0 0 0 3px rgba(26,53,87,.08);}
+textarea.tf::placeholder{color:var(--tl);}
+
+input.name-inp{width:100%;padding:8px 11px;border:1.5px solid var(--bd);border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--tx);background:#fff;}
+input.name-inp:focus{outline:none;border-color:var(--pr2);}
+
+/* ===== 주말근무자 — 새 디자인 ===== */
+.wknd-blk{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden;border:2px solid var(--pu);}
+.wknd-hd{padding:10px 13px;background:var(--pu2);border-bottom:1px solid #c8b8f0;display:flex;align-items:center;gap:8px;}
+.wknd-icon{font-size:16px;}
+.wknd-title{font-size:13px;font-weight:700;color:var(--pu);flex:1;}
+.wknd-bd{padding:12px 13px;}
+
+.wknd-day-block{background:#f9f7fe;border:1px solid #ddd0f8;border-radius:8px;padding:12px;margin-bottom:10px;}
+.wknd-day-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.wknd-day-label{font-size:12px;font-weight:700;color:var(--pu);}
+.wknd-auto-date{font-size:12px;font-weight:700;color:#fff;background:var(--pu);padding:3px 10px;border-radius:10px;}
+
+/* 카톡 방식 이름 입력 */
+.wknd-names-area{display:flex;flex-direction:column;gap:6px;}
+.wknd-names-label{font-size:11px;font-weight:600;color:var(--tm);}
+.wknd-names-input{width:100%;padding:9px 11px;border:1.5px solid #c8b8f0;border-radius:7px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--tx);background:#fff;line-height:1.6;}
+.wknd-names-input:focus{outline:none;border-color:var(--pu);box-shadow:0 0 0 3px rgba(74,45,138,.08);}
+.wknd-names-input::placeholder{color:var(--tl);}
+.wknd-names-hint{font-size:10px;color:var(--tm);margin-top:3px;}
+
+/* 현장 휴무 체크 */
+.holiday-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.holiday-chk{width:16px;height:16px;accent-color:var(--pu);cursor:pointer;}
+.holiday-lbl{font-size:12px;color:var(--tm);cursor:pointer;}
+
+.wknd-note-area{margin-top:8px;}
+.wknd-note-lbl{font-size:11px;font-weight:600;color:var(--tm);margin-bottom:4px;}
+
+/* 미리보기 칩 */
+.name-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;min-height:0;}
+.name-chip{padding:3px 9px;background:var(--pu2);border:1px solid #c8b8f0;border-radius:12px;font-size:11px;color:var(--pu);font-weight:500;}
+.holiday-chip{padding:3px 9px;background:var(--ec2);border:1px solid #a8d8b8;border-radius:12px;font-size:11px;color:var(--ec);font-weight:500;}
+
+/* SUBMIT */
+.sub-area{padding:12px 0 4px;border-top:1px solid var(--bd);display:flex;gap:8px;margin-top:4px;}
+.btn-p{flex:1;padding:13px;background:var(--pr);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:700;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+.btn-p:hover{background:var(--pr2);}
+.btn-p:disabled{background:#aaa;cursor:not-allowed;}
+.btn-s{padding:12px 14px;background:#fff;color:var(--tm);border:1.5px solid var(--bd);border-radius:var(--r);font-size:12px;font-weight:500;font-family:'Noto Sans KR',sans-serif;cursor:pointer;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px;}
+.st-c{background:var(--card);border-radius:var(--r);padding:11px 8px;text-align:center;box-shadow:var(--sh);}
+.st-n{font-size:20px;font-weight:700;color:var(--pr);line-height:1.2;}
+.st-l{font-size:10px;color:var(--tm);margin-top:2px;}
+
+.af{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+.fp{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--tm);}
+.fp.on{background:var(--pr);color:#fff;border-color:var(--pr);}
+
+.sr{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);gap:9px;}
+.sr:last-child{border-bottom:none;}
+.sd{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sd.ok{background:#22a860;}.sd.mis{background:#cc3030;}
+.si{flex:1;min-width:0;}
+.sn{font-size:13px;font-weight:500;color:var(--tx);}
+.sb2{font-size:11px;color:var(--tm);margin-top:1px;}
+.sbg{padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500;flex-shrink:0;}
+.sbg.ok{background:var(--ok2);color:var(--ok);}
+.sbg.mis{background:var(--er2);color:var(--er);}
+.wknd-tag{padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600;background:var(--pu2);color:var(--pu);margin-left:4px;}
+
+/* WEEKEND SUMMARY */
+.wknd-summary{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;border-top:3px solid var(--pu);}
+.ws-hd{padding:11px 14px;background:var(--pu2);border-bottom:1px solid #c8b8f0;display:flex;align-items:center;justify-content:space-between;}
+.ws-title{font-size:13px;font-weight:700;color:var(--pu);}
+.ws-meta{font-size:11px;color:var(--pu);opacity:.7;}
+.wknd-stat-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 12px 0;}
+.wsb-c{background:var(--pu2);border-radius:var(--r);padding:10px;text-align:center;border:1px solid #c8b8f0;}
+.wsb-n{font-size:20px;font-weight:700;color:var(--pu);}
+.wsb-l{font-size:10px;color:var(--pu);opacity:.8;margin-top:2px;}
+.ws-body{padding:0;}
+.ws-site-row{border-bottom:1px solid var(--bd);}
+.ws-site-row:last-child{border-bottom:none;}
+.ws-site-hd{padding:9px 14px;background:#faf9fe;display:flex;align-items:center;gap:8px;cursor:pointer;}
+.ws-site-name{font-size:12px;font-weight:700;color:var(--pr);flex:1;}
+.ws-worker-count{font-size:11px;color:var(--pu);font-weight:600;}
+.ws-detail{padding:0 14px 10px;display:none;}
+.ws-detail.open{display:block;}
+.ws-day-block{margin-top:8px;}
+.ws-day-title{font-size:11px;font-weight:700;color:var(--pu);margin-bottom:5px;padding:4px 0;border-bottom:1px dashed #ddd0f8;}
+.ws-name-list{font-size:12px;color:var(--tx);line-height:1.9;padding:4px 0;}
+.ws-name-item{display:inline-block;background:var(--pu2);border:1px solid #c8b8f0;border-radius:10px;padding:2px 9px;margin:2px;font-size:11px;color:var(--pu);font-weight:500;}
+.ws-holiday{font-size:12px;color:var(--ec);font-weight:600;padding:4px 0;}
+.ws-no-data{font-size:11px;color:var(--tl);padding:8px 0;font-style:italic;}
+.ws-note{font-size:11px;color:var(--wn);margin-top:6px;padding:6px 8px;background:var(--wn2);border-radius:6px;}
+
+/* PRINT / SEARCH */
+.sp-wrap{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px;}
+.sp-t{font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;}
+.sgrp{display:flex;flex-direction:column;gap:3px;}
+.sgrp-l{font-size:11px;font-weight:600;color:var(--tm);}
+select.sel,input.inp{padding:7px 10px;border:1.5px solid var(--bd);border-radius:7px;font-family:'Noto Sans KR',sans-serif;font-size:12px;color:var(--tx);background:#fff;}
+select.sel:focus,input.inp:focus{outline:none;border-color:var(--pr2);}
+.sbr{display:flex;gap:7px;}
+.sb3{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border:none;}
+.sb3.p{background:var(--pr);color:#fff;}
+.sb3.s{background:#fff;color:var(--tm);border:1.5px solid var(--bd);}
+
+.sc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.scb{padding:9px 14px;border-radius:var(--r);font-size:12px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+.scb.all{background:var(--pr);color:#fff;}
+.scb.hb{background:var(--in2);color:var(--in);border-color:#b8d4ee;}
+.scb.gr{background:var(--ok2);color:var(--ok);border-color:#a8d8b8;}
+.scb.enc{background:var(--ec2);color:var(--ec);border-color:#a8d8b8;}
+.scb.wk{background:var(--pu2);color:var(--pu);border-color:#c8b8f0;}
+.scb.active{box-shadow:0 0 0 3px rgba(26,53,87,.2);}
+
+.pv-pane{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:12px;}
+.pv-hd{background:var(--pr);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.pv-title{font-size:13px;font-weight:700;}
+.pv-meta{font-size:11px;opacity:.75;}
+.pv-tb{background:#f0f3f8;border-bottom:1px solid var(--bd);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.pv-info{font-size:11px;color:var(--tm);}
+.pv-btns{display:flex;gap:7px;}
+.pb{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border:none;}
+.pb.pr{background:var(--pr);color:#fff;}
+.pb.pdf{background:var(--wn2);color:var(--wn);border:1.5px solid #f0c060;}
+.tw{overflow-x:auto;}
+.rt{width:100%;border-collapse:collapse;font-size:10px;min-width:640px;}
+.rt th{background:#e8edf5;padding:6px 7px;border:1px solid #c8d0dc;font-weight:700;color:var(--pr);text-align:center;white-space:nowrap;}
+.rt td{padding:5px 7px;border:1px solid var(--bd);vertical-align:top;line-height:1.5;font-size:10px;}
+.rt .sc-col{background:#f0f3f8;font-weight:700;color:var(--pr);text-align:center;white-space:nowrap;min-width:72px;}
+.prow td{background:#fffdf5;}
+.crow td{background:#f5fffe;}
+.wtg{font-size:9px;padding:2px 4px;border-radius:3px;white-space:nowrap;display:inline-block;}
+.wtg.p{background:#d8a030;color:#fff;}
+.wtg.c{background:#1a3557;color:#fff;}
+.ec{color:var(--tl);font-style:italic;font-size:9px;}
+.mc{background:#fff5f5!important;}
+.glr{padding:8px 13px;font-size:11px;font-weight:700;color:var(--pr);background:#f0f3f8;border-bottom:1px solid var(--bd);border-top:1px solid var(--bd);}
+.glr-enc{background:var(--ec2);color:var(--ec);}
+.glr-wk{padding:8px 13px;font-size:11px;font-weight:700;color:var(--pu);background:var(--pu2);border-bottom:1px solid #c8b8f0;}
+
+/* 주말근무 출력 테이블 */
+.wt-header th{background:var(--pu2)!important;color:var(--pu)!important;}
+
+.ri{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden;}
+.rih{padding:9px 13px;background:#f0f3f8;border-bottom:1px solid var(--bd);display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+.rin{font-size:13px;font-weight:700;color:var(--pr);flex:1;}
+.riwt{font-size:10px;color:var(--tm);background:#fff;padding:2px 7px;border-radius:9px;border:1px solid var(--bd);}
+.rib{padding:9px 13px;}
+.rs{margin-bottom:7px;}
+.rst{font-size:10px;font-weight:700;color:var(--tm);margin-bottom:2px;}
+.rsc{font-size:12px;color:var(--tx);line-height:1.7;white-space:pre-wrap;}
+mark.hl{background:#fff3a0;border-radius:2px;}
+
+.adm-field{margin-bottom:10px;}
+.adm-lbl{font-size:11px;font-weight:600;color:var(--tm);margin-bottom:4px;}
+input.adm-inp{width:100%;padding:8px 11px;border:1.5px solid var(--bd);border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--tx);background:#fff;}
+input.adm-inp:focus{outline:none;border-color:var(--pr2);}
+.adm-btn{padding:9px 16px;border-radius:8px;font-size:12px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--tx);}
+.sla-row{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd);gap:8px;font-size:12px;}
+.sla-row:last-child{border-bottom:none;}
+.sla-name{flex:1;font-weight:500;}
+.sla-code{color:var(--tm);font-size:11px;}
+.sla-div{font-size:10px;padding:2px 6px;border-radius:9px;font-weight:600;}
+.sla-div.h{background:var(--in2);color:var(--in);}
+.sla-div.g{background:var(--ok2);color:var(--ok);}
+.sla-div.e{background:var(--ec2);color:var(--ec);}
+.del-btn{padding:3px 7px;border-radius:5px;border:1px solid var(--er);color:var(--er);background:#fff;font-size:11px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.mo.open{display:flex;}
+.mb{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+.mt{font-size:15px;font-weight:700;color:var(--pr);margin-bottom:10px;}
+.mc2{font-size:13px;color:var(--tx);line-height:1.7;margin-bottom:14px;}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;padding-top:8px;}
+input.m-inp{width:100%;padding:9px 12px;border:1.5px solid var(--bd);border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--tx);margin-bottom:12px;letter-spacing:4px;text-align:center;}
+input.m-inp:focus{outline:none;border-color:var(--pr2);}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--pr);color:#fff;padding:11px 22px;border-radius:22px;font-size:13px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:9999;transition:transform .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.es{text-align:center;padding:36px 16px;color:var(--tm);}
+.es .ei{font-size:34px;margin-bottom:10px;}
+.es .et{font-size:14px;font-weight:600;margin-bottom:4px;}
+.es .ed{font-size:12px;}
+
+@media print{
+  .hd,.nav,.sc-btns,.sp-wrap,.pv-tb,.af,.no-print{display:none!important;}
+  .sc{display:block!important;padding:0;}
+  .pv-pane{box-shadow:none;}
+  .rt{font-size:8px;}body{background:#fff;}
+  .pv-hd,.glr,.glr-enc,.glr-wk,.prow td,.crow td{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .wt-header th{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+@media(max-width:480px){
+  .sg{grid-template-columns:repeat(2,1fr);}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .sc-btns{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="logo">GA <span>INNODUS</span></div>
+  <div class="hd-right">
+    <div class="hd-mode" id="hdMode">현장 입력</div>
+    <button class="admin-btn" onclick="openAdminLogin()">⚙ 관리</button>
+  </div>
+</div>
+<div class="nav">
+  <div class="nb on" onclick="showSc('field')" id="nb-field">📝 현장 입력</div>
+  <div class="nb" onclick="showSc('admin')" id="nb-admin">📊 본사 현황</div>
+  <div class="nb" onclick="showSc('print')" id="nb-print">🖨️ 출력·검색</div>
+</div>
+
+<!-- ===== FIELD ===== -->
+<div id="sc-field" class="sc on">
+  <div id="site-sel-area">
+    <div class="ss-wrap">
+      <div class="ss-lbl">현장을 선택하세요</div>
+      <div class="div-sep">⚓ 항만 부문</div>
+      <div class="sg" id="chips-harbor"></div>
+      <div class="div-sep">🏔 지반 부문</div>
+      <div class="sg" id="chips-ground"></div>
+      <div class="div-sep ec">🏢 이앤씨 부문</div>
+      <div class="sg" id="chips-enc"></div>
+    </div>
+    <div class="es" id="no-site-msg">
+      <div class="ei">🏗️</div>
+      <div class="et">현장을 선택하면 입력 화면이 열립니다</div>
+      <div class="ed">현안 5개 항목 + 주말근무자를 함께 입력합니다</div>
+    </div>
+  </div>
+
+  <div id="input-form" style="display:none;">
+    <div class="wb">
+      <div>
+        <div class="wb-lbl" id="wb-week">📅 주차 로딩 중</div>
+        <div class="wb-site" id="wb-site"></div>
+      </div>
+      <div style="font-size:11px;color:var(--in);">금요일 18:00까지 제출</div>
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <div style="font-size:11px;font-weight:600;color:var(--tm);margin-bottom:4px;">제출자 이름 (선택)</div>
+      <input type="text" class="name-inp" id="submitter-name" placeholder="예) 홍길동 차장">
+    </div>
+
+    <div id="secs-container"></div>
+
+    <!-- ===== 주말근무자 새 디자인 ===== -->
+    <div class="wknd-blk">
+      <div class="wknd-hd">
+        <span class="wknd-icon">🗓️</span>
+        <div class="wknd-title">금주 주말 근무자 현황</div>
+        <span style="font-size:10px;background:var(--pu);color:#fff;padding:2px 7px;border-radius:9px;">토·일 근무 입력</span>
+      </div>
+      <div class="wknd-bd">
+
+        <!-- 토요일 -->
+        <div class="wknd-day-block">
+          <div class="wknd-day-hd">
+            <span class="wknd-day-label">📅 토요일</span>
+            <span class="wknd-auto-date" id="sat-date-display"></span>
+            <label class="holiday-lbl" style="display:flex;align-items:center;gap:5px;margin-left:auto;">
+              <input type="checkbox" class="holiday-chk" id="sat-holiday" onchange="toggleHoliday('sat')">
+              <span style="font-size:11px;color:var(--tm);">현장 휴무</span>
+            </label>
+          </div>
+          <div id="sat-input-area" class="wknd-names-area">
+            <div class="wknd-names-label">근무자 이름 입력</div>
+            <input type="text" class="wknd-names-input" id="sat-names"
+              placeholder="이름을 쉼표(,)로 구분하여 입력&#10;예) 노경철, 배종수, 오진환, 정석진"
+              oninput="previewNames('sat')">
+            <div class="wknd-names-hint">💡 카카오톡처럼 이름을 쉼표로 구분해서 입력하세요</div>
+            <div class="name-chips" id="sat-preview"></div>
+          </div>
+        </div>
+
+        <!-- 일요일 -->
+        <div class="wknd-day-block">
+          <div class="wknd-day-hd">
+            <span class="wknd-day-label">📅 일요일</span>
+            <span class="wknd-auto-date" id="sun-date-display"></span>
+            <label class="holiday-lbl" style="display:flex;align-items:center;gap:5px;margin-left:auto;">
+              <input type="checkbox" class="holiday-chk" id="sun-holiday" onchange="toggleHoliday('sun')">
+              <span style="font-size:11px;color:var(--tm);">현장 휴무</span>
+            </label>
+          </div>
+          <div id="sun-input-area" class="wknd-names-area">
+            <div class="wknd-names-label">근무자 이름 입력</div>
+            <input type="text" class="wknd-names-input" id="sun-names"
+              placeholder="이름을 쉼표(,)로 구분하여 입력&#10;예) 최재원, 주동민"
+              oninput="previewNames('sun')">
+            <div class="wknd-names-hint">💡 카카오톡처럼 이름을 쉼표로 구분해서 입력하세요</div>
+            <div class="name-chips" id="sun-preview"></div>
+          </div>
+        </div>
+
+        <!-- 특이사항 -->
+        <div class="wknd-note-area">
+          <div class="wknd-note-lbl">주말근무 특이사항 (선택)</div>
+          <textarea class="tf" id="wknd-note" style="min-height:50px;"
+            placeholder="예) 기상 불량으로 오전만 작업 / 안전점검으로 오후 작업 중단"></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="sub-area">
+      <button class="btn-s" onclick="clearForm()">초기화</button>
+      <button class="btn-p" id="submit-btn" onclick="submitReport()">✓ 금주 현안 제출</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div id="sc-admin" class="sc">
+  <div class="stats">
+    <div class="st-c"><div class="st-n" id="s-total">-</div><div class="st-l">전체 현장</div></div>
+    <div class="st-c"><div class="st-n" style="color:var(--ok);" id="s-sub">0</div><div class="st-l">제출완료</div></div>
+    <div class="st-c"><div class="st-n" style="color:var(--er);" id="s-mis">-</div><div class="st-l">미제출</div></div>
+    <div class="st-c"><div class="st-n" style="color:var(--pu);" id="s-wknd">0</div><div class="st-l">주말근무자</div></div>
+  </div>
+
+  <!-- 주말근무자 집계 -->
+  <div class="wknd-summary">
+    <div class="ws-hd">
+      <div class="ws-title">🗓️ 금주 주말근무자 집계</div>
+      <div class="ws-meta" id="wknd-week-label"></div>
+    </div>
+    <div class="wknd-stat-bar">
+      <div class="wsb-c"><div class="wsb-n" id="ws-site-cnt">0</div><div class="wsb-l">주말근무 현장</div></div>
+      <div class="wsb-c"><div class="wsb-n" id="ws-sat-cnt">0</div><div class="wsb-l">토요일 인원</div></div>
+      <div class="wsb-c"><div class="wsb-n" id="ws-sun-cnt">0</div><div class="wsb-l">일요일 인원</div></div>
+    </div>
+    <div class="ws-body" id="wknd-detail-list" style="padding:10px 0;"></div>
+  </div>
+
+  <!-- 현장별 현황 -->
+  <div class="af">
+    <div class="fp on" onclick="filterAdmin('all',this)">전체</div>
+    <div class="fp" onclick="filterAdmin('harbor',this)">항만</div>
+    <div class="fp" onclick="filterAdmin('ground',this)">지반</div>
+    <div class="fp" onclick="filterAdmin('enc',this)">이앤씨</div>
+    <div class="fp" onclick="filterAdmin('missing',this)">미제출</div>
+    <div class="fp" onclick="filterAdmin('wknd',this)">주말근무 있음</div>
+  </div>
+  <div class="card">
+    <div class="ch">
+      <div class="ct">현장별 제출 현황</div>
+      <div style="font-size:11px;color:var(--tm);" id="admin-week-label"></div>
+    </div>
+    <div id="admin-list"><div class="loading"><div class="spinner"></div><div class="loading-text">불러오는 중...</div></div></div>
+  </div>
+</div>
+
+<!-- ===== PRINT & SEARCH ===== -->
+<div id="sc-print" class="sc">
+  <div class="sp-wrap no-print">
+    <div class="sp-t">🔍 기간 · 현장 검색</div>
+    <div class="search-row">
+      <div class="sgrp"><div class="sgrp-l">검색 유형</div>
+        <select class="sel" id="srType" onchange="onSrType()">
+          <option value="period">기간별</option><option value="month">월별</option>
+          <option value="site">현장별</option><option value="all">전체 이력</option>
+        </select>
+      </div>
+      <div class="sgrp" id="sg-from"><div class="sgrp-l">시작일</div><input type="date" class="inp" id="srFrom" value="2026-01-01"></div>
+      <div class="sgrp" id="sg-to"><div class="sgrp-l">종료일</div><input type="date" class="inp" id="srTo" value="2026-04-11"></div>
+      <div class="sgrp" id="sg-month" style="display:none;"><div class="sgrp-l">월 선택</div>
+        <select class="sel" id="srMonth">
+          <option value="2026-01">2026년 1월</option><option value="2026-02">2026년 2월</option>
+          <option value="2026-03">2026년 3월</option><option value="2026-04" selected>2026년 4월</option>
+        </select>
+      </div>
+      <div class="sgrp" id="sg-site" style="display:none;"><div class="sgrp-l">현장 선택</div>
+        <select class="sel" id="srSite"><option value="">-- 전체 --</option></select>
+      </div>
+      <div class="sgrp"><div class="sgrp-l">부문</div>
+        <select class="sel" id="srDiv">
+          <option value="all">전체</option><option value="harbor">항만</option>
+          <option value="ground">지반</option><option value="enc">이앤씨</option>
+        </select>
+      </div>
+      <div class="sgrp"><div class="sgrp-l">키워드</div>
+        <input type="text" class="inp" id="srKw" placeholder="예) 계약변경" style="min-width:120px;">
+      </div>
+    </div>
+    <div class="sbr">
+      <button class="sb3 p" onclick="doSearch()">🔍 검색</button>
+      <button class="sb3 s" onclick="resetSearch()">초기화</button>
+    </div>
+  </div>
+  <div id="search-results"></div>
+
+  <div class="no-print" style="margin-bottom:10px;">
+    <div style="font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">출력 범위 선택</div>
+    <div class="sc-btns">
+      <button class="scb all active" id="scb-all" onclick="setScope('all',this)">📋 전체 현장</button>
+      <button class="scb hb" id="scb-harbor" onclick="setScope('harbor',this)">⚓ 항만</button>
+      <button class="scb gr" id="scb-ground" onclick="setScope('ground',this)">🏔 지반</button>
+      <button class="scb enc" id="scb-enc" onclick="setScope('enc',this)">🏢 이앤씨</button>
+      <button class="scb wk" id="scb-wknd" onclick="setScope('wknd',this)">🗓️ 주말근무자</button>
+    </div>
+  </div>
+
+  <div class="pv-pane" id="pv-pane">
+    <div class="pv-hd">
+      <div class="pv-title" id="pv-title">현장별 주요 현안사항 보고</div>
+      <div class="pv-meta" id="pv-meta"></div>
+    </div>
+    <div class="pv-tb no-print">
+      <div class="pv-info" id="pv-info"></div>
+      <div class="pv-btns">
+        <button class="pb pr" onclick="window.print()">🖨️ 인쇄</button>
+        <button class="pb pdf" onclick="doPDF()">📄 PDF</button>
+      </div>
+    </div>
+    <div class="tw" id="pv-table"><div class="loading"><div class="spinner"></div><div class="loading-text">불러오는 중...</div></div></div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="mo" id="admin-modal">
+  <div class="mb">
+    <div class="mt">⚙ 관리자 설정</div>
+    <div id="admin-modal-body"></div>
+    <div class="mbtns"><button class="btn-s" onclick="closeModal('admin-modal')">닫기</button></div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="mo" id="login-modal">
+  <div class="mb">
+    <div class="mt">🔐 관리자 로그인</div>
+    <div class="mc2">비밀번호를 입력하세요.</div>
+    <input type="password" class="m-inp" id="admin-pw-inp" placeholder="비밀번호" onkeydown="if(event.key==='Enter')checkPW()">
+    <div class="mbtns">
+      <button class="btn-s" onclick="closeModal('login-modal')">취소</button>
+      <button class="btn-p" style="flex:none;padding:10px 20px;" onclick="checkPW()">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SUPABASE CONFIG
+   ============================================================ */
+const SUPA_URL = 'https://nknnagfqpwnhztftfhgm.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbm5hZ2ZxcHduaHp0ZnRmaGdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM2NTc0OTIsImV4cCI6MjA1OTIzMzQ5Mn0.pvqA4xIBBramoS25OrO28JQzXNh5I8t0QnfQR5IObUQ';
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+const SECS = [
+  {n:1,t:'인원 및 장비투입 관련',h:'투입 인원, 장비 현황\n예) 상부공, 목수 14명, 크레인 2대'},
+  {n:2,t:'공정지연 / 중단 / 재개 관련',h:'해당 없으면 공백 가능'},
+  {n:3,t:'계약변경 관련',h:'변경계약, 설계변경, 실정보고 등'},
+  {n:4,t:'민원 / 인허가 / 유관기관',h:'해당 없으면 공백 가능'},
+  {n:5,t:'기타 현장의견 / 건의사항',h:'추가 현안, 건의사항'}
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let allSites = [];
+let currentWeek = null;
+let selectedSite = null;
+let prevReport = null;
+let adminFilter = 'all';
+let currentScope = 'all';
+let allReports = [];
+let isAdmin = false;
+
+/* ============================================================
+   SUPABASE
+   ============================================================ */
+async function supa(method, path, body) {
+  try {
+    const res = await fetch(`${SUPA_URL}/rest/v1/${path}`, {
+      method,
+      headers: {
+        'apikey': SUPA_KEY,
+        'Authorization': `Bearer ${SUPA_KEY}`,
+        'Content-Type': 'application/json',
+        'Prefer': method==='POST'?'return=representation,resolution=merge-duplicates':'return=representation'
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const t = await res.text();
+    return t ? JSON.parse(t) : [];
+  } catch(e) { console.error('Supabase:', e); return null; }
+}
+
+/* ============================================================
+   FALLBACK SITES — 이앤씨 포함 전체
+   ============================================================ */
+function getFallbackSites() {
+  return [
+    // 항만
+    {id:'UKSJ',name:'울릉공항(+ UKJJ)',division:'harbor',sort_order:1},
+    {id:'DJHC',name:'부산진해신항 남방파호안 2공구',division:'harbor',sort_order:2},
+    {id:'HKWT',name:'광양항 준설로 투기장',division:'harbor',sort_order:3},
+    {id:'HJCH',name:'부산신항 컨부두조성공사 1공구',division:'harbor',sort_order:4},
+    {id:'YKWP',name:'여수LNG Hub 터미널 해상파일 및 구조물',division:'harbor',sort_order:5},
+    // 지반
+    {id:'DSSD',name:'송산-시화 연결도로',division:'ground',sort_order:1},
+    {id:'DSWJ',name:'송도국제도시 워터프런트1-2단계(자재)',division:'ground',sort_order:2},
+    {id:'DNYT',name:'남해 서면-여수 신덕 국도건설공사',division:'ground',sort_order:3},
+    {id:'DYDD',name:'영동양수발전소1,2호기토건공사',division:'ground',sort_order:4},
+    {id:'HWHT',name:'부산진해 와성지구',division:'ground',sort_order:5},
+    {id:'LAWT',name:'압해 화원 해저터널',division:'ground',sort_order:6},
+    {id:'LDMF',name:'행정중심복합도시 들목교 FCM교량',division:'ground',sort_order:7},
+    // 이앤씨
+    {id:'KPDJ',name:'평택당진항 유지준설',division:'enc',sort_order:1},
+    {id:'SGTO',name:'새만금1,4호 방조제 근고공',division:'enc',sort_order:2},
+    {id:'KJEK',name:'용산전교 개측공사',division:'enc',sort_order:3},
+    {id:'KBRH',name:'오천항 정비공사',division:'enc',sort_order:4},
+    {id:'KGSH',name:'구시포항 준설토투기장',division:'enc',sort_order:5},
+    {id:'KMJG',name:'무주군 노후 하수관로 정비',division:'enc',sort_order:6},
+    {id:'KGPJ',name:'공평항 유지준설',division:'enc',sort_order:7},
+    {id:'SMGJ',name:'새만금산단 8공구 준설',division:'enc',sort_order:8},
+    {id:'KGYJ',name:'광양항 유지준설',division:'enc',sort_order:9}
+  ];
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  await loadConfig();
+  renderChips();
+  populateSiteSelect();
+  await loadAdminData();
+  await renderPreview('all');
+}
+
+async function loadConfig() {
+  const weeks = await supa('GET','weeks?is_current=eq.true&select=*');
+  currentWeek = (weeks&&weeks.length) ? weeks[0]
+    : {label:'2026년 4월 2주차', week_end:'2026-04-11', prev_week:'2026-04-04'};
+
+  const sites = await supa('GET','sites?is_active=eq.true&order=division,sort_order');
+  allSites = (sites&&sites.length) ? sites : getFallbackSites();
+}
+
+/* ============================================================
+   CHIPS
+   ============================================================ */
+function renderChips() {
+  ['harbor','ground','enc'].forEach(div => {
+    const el = document.getElementById(`chips-${div}`);
+    if (!el) return;
+    el.innerHTML = '';
+    allSites.filter(s=>s.division===div).forEach(s => {
+      const c = document.createElement('div');
+      c.className = `sc-chip${div==='enc'?' ec-chip':''}`;
+      c.setAttribute('data-id', s.id);
+      c.innerHTML = `${s.name}<span class="cc">${s.id}</span>`;
+      c.onclick = () => selectSite(s.id);
+      el.appendChild(c);
+    });
+  });
+}
+
+function populateSiteSelect() {
+  const sel = document.getElementById('srSite');
+  sel.innerHTML = '<option value="">-- 전체 --</option>';
+  allSites.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.id;
+    o.textContent = `${s.name} (${s.id})`;
+    sel.appendChild(o);
+  });
+}
+
+/* ============================================================
+   SITE SELECT & FORM
+   ============================================================ */
+async function selectSite(id) {
+  document.querySelectorAll('.sc-chip').forEach(c=>c.classList.remove('sel'));
+  document.querySelector(`.sc-chip[data-id="${id}"]`)?.classList.add('sel');
+  selectedSite = allSites.find(s=>s.id===id);
+  if (!selectedSite) return;
+
+  const divName = {harbor:'항만', ground:'지반', enc:'이앤씨'}[selectedSite.division] || '';
+  const wShort = currentWeek.week_end.slice(5).replace('-','.');
+  document.getElementById('wb-week').textContent = `📅 ${currentWeek.label} (금주 ~${wShort})`;
+  document.getElementById('wb-site').textContent = `${selectedSite.name} (${selectedSite.id}) — ${divName}`;
+  document.getElementById('input-form').style.display = 'block';
+  document.getElementById('no-site-msg').style.display = 'none';
+
+  prevReport = null;
+  if (currentWeek.prev_week) {
+    const prev = await supa('GET',`reports?site_id=eq.${id}&week_end=eq.${currentWeek.prev_week}&select=*`);
+    if (prev&&prev.length) prevReport = prev[0];
+  }
+  const curr = await supa('GET',`reports?site_id=eq.${id}&week_end=eq.${currentWeek.week_end}&select=*`);
+  const currData = curr&&curr.length ? curr[0] : null;
+
+  buildForm(currData);
+  setTimeout(()=>document.getElementById('input-form').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function buildForm(currData) {
+  const c = document.getElementById('secs-container'); c.innerHTML='';
+  if (currData?.submitted_by) document.getElementById('submitter-name').value = currData.submitted_by;
+  else document.getElementById('submitter-name').value = '';
+
+  SECS.forEach(sec => {
+    const prev = prevReport?(prevReport[`sec${sec.n}`]||''):'';
+    const curr = currData?(currData[`sec${sec.n}`]||''):'';
+    const blk = document.createElement('div'); blk.className='sec-blk';
+    let ph='';
+    if (prev.trim()) {
+      const pShort = currentWeek.prev_week?currentWeek.prev_week.slice(5).replace('-','.'):'';
+      ph=`<div class="prev-box"><div class="prev-hd">📋 전주 내용 (~${pShort})</div><div class="prev-txt">${eh(prev)}</div></div>
+      <button class="lpb" id="lpb-${sec.n}" onclick="loadPrev(${sec.n})">↓ 전주 내용 불러오기</button>`;
+    }
+    blk.innerHTML=`<div class="sec-hd"><div class="sec-n">${sec.n}</div><div class="sec-t">${sec.t}</div></div>
+    <div class="sec-bd">${ph}<textarea class="tf" id="sf-${sec.n}" placeholder="${sec.h}">${eh(curr)}</textarea></div>`;
+    c.appendChild(blk);
+  });
+
+  // 주말근무자 초기화 후 복원
+  ['sat','sun'].forEach(day => {
+    document.getElementById(`${day}-names`).value = '';
+    document.getElementById(`${day}-holiday`).checked = false;
+    document.getElementById(`${day}-input-area`).style.display = '';
+    document.getElementById(`${day}-preview`).innerHTML = '';
+  });
+  document.getElementById('wknd-note').value = '';
+  initWeekendDates(); // 날짜 자동 표시
+
+  if (currData?.weekend_workers) {
+    try {
+      const ww = JSON.parse(currData.weekend_workers);
+      ['sat','sun'].forEach(day => {
+        const d = ww[day];
+        if (!d) return;
+        if (d.holiday) {
+          document.getElementById(`${day}-holiday`).checked = true;
+          toggleHoliday(day);
+        } else {
+          document.getElementById(`${day}-names`).value = (d.names||[]).join(', ');
+          previewNames(day);
+        }
+      });
+    } catch(e){}
+  }
+  if (currData?.wknd_note) document.getElementById('wknd-note').value = currData.wknd_note;
+}
+
+function loadPrev(n) {
+  if (!prevReport) return;
+  const prev = prevReport[`sec${n}`]||'';
+  if (!prev.trim()) return;
+  document.getElementById(`sf-${n}`).value = prev;
+  const btn = document.getElementById(`lpb-${n}`);
+  if(btn){btn.textContent='✓ 전주 내용 불러옴 (수정 가능)';btn.classList.add('done');}
+  document.getElementById(`sf-${n}`).focus();
+}
+
+/* ============================================================
+   날짜 자동 계산 — 작성일 기준 당주 토·일 산출
+   예) 목/금요일 작성 → 그 주 토/일
+       토요일 작성  → 당일(토) + 익일(일)
+       일요일 작성  → 전날(토) + 당일(일)
+       월~수요일    → 다가오는 주 토/일
+   ============================================================ */
+function calcWeekendDates() {
+  // 한국 시간(KST, UTC+9) 기준으로 오늘 날짜 계산
+  const now = new Date();
+  const kst = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+  const dow = kst.getUTCDay(); // 0=일,1=월,...,6=토
+
+  let satOffset, sunOffset;
+  if (dow === 0)     { satOffset = -1; sunOffset =  0; }  // 일요일
+  else if (dow === 6){ satOffset =  0; sunOffset =  1; }  // 토요일
+  else               { satOffset = 6 - dow; sunOffset = 7 - dow; } // 월~금
+
+  const satKst = new Date(kst.getTime()); satKst.setUTCDate(kst.getUTCDate() + satOffset);
+  const sunKst = new Date(kst.getTime()); sunKst.setUTCDate(kst.getUTCDate() + sunOffset);
+
+  const fmt = d => `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`;
+  const fmtShort = d => `${String(d.getUTCMonth()+1).padStart(2,'0')}/${String(d.getUTCDate()).padStart(2,'0')}`;
+  const fmtIso = d => `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+
+  return {
+    sat: { label: fmt(satKst), short: fmtShort(satKst), iso: fmtIso(satKst) },
+    sun: { label: fmt(sunKst), short: fmtShort(sunKst), iso: fmtIso(sunKst) }
+  };
+}
+
+// 주말 날짜 표시 — 페이지 로드 즉시 + 폼 열릴 때마다 호출
+function initWeekendDates() {
+  const dates = calcWeekendDates();
+  const satEl = document.getElementById('sat-date-display');
+  const sunEl = document.getElementById('sun-date-display');
+  if (satEl) satEl.textContent = dates.sat.label;
+  if (sunEl) sunEl.textContent = dates.sun.label;
+}
+function previewNames(day) {
+  const val = document.getElementById(`${day}-names`).value;
+  const names = val.split(',').map(n=>n.trim()).filter(n=>n);
+  const preview = document.getElementById(`${day}-preview`);
+  preview.innerHTML = names.map(n=>`<span class="name-chip">${eh(n)}</span>`).join('');
+}
+
+function toggleHoliday(day) {
+  const isHoliday = document.getElementById(`${day}-holiday`).checked;
+  const inputArea = document.getElementById(`${day}-input-area`);
+  inputArea.style.display = isHoliday ? 'none' : '';
+  if (isHoliday) document.getElementById(`${day}-preview`).innerHTML = '<span class="holiday-chip">🚫 현장 휴무</span>';
+  else {
+    document.getElementById(`${day}-preview`).innerHTML = '';
+    previewNames(day);
+  }
+}
+
+function getWeekendData() {
+  const dates = calcWeekendDates();
+  const result = {};
+  ['sat','sun'].forEach(day => {
+    const holiday = document.getElementById(`${day}-holiday`).checked;
+    const namesRaw = document.getElementById(`${day}-names`).value;
+    const names = namesRaw.split(',').map(n=>n.trim()).filter(n=>n);
+    result[day] = {
+      date: dates[day].short,        // 자동 계산된 날짜 (예: 04/05)
+      dateLabel: dates[day].label,   // 표시용 (예: 4월 5일)
+      holiday,
+      names
+    };
+  });
+  return result;
+}
+
+/* ============================================================
+   SUBMIT
+   ============================================================ */
+async function submitReport() {
+  if (!selectedSite) return;
+  const btn = document.getElementById('submit-btn');
+  btn.disabled=true; btn.textContent='제출 중...';
+
+  const weekendWorkers = JSON.stringify(getWeekendData());
+  const data = {
+    site_id: selectedSite.id,
+    week_end: currentWeek.week_end,
+    submitted_by: document.getElementById('submitter-name').value.trim(),
+    weekend_workers: weekendWorkers,
+    wknd_note: document.getElementById('wknd-note').value.trim()
+  };
+  SECS.forEach(s=>{ data[`sec${s.n}`]=(document.getElementById(`sf-${s.n}`)?.value||'').trim(); });
+
+  const res = await supa('POST','reports',data);
+  btn.disabled=false; btn.textContent='✓ 금주 현안 제출';
+
+  if (res) {
+    showToast(`✓ ${selectedSite.name} 현안 제출 완료`);
+    document.querySelectorAll('.sc-chip').forEach(c=>c.classList.remove('sel'));
+    document.getElementById('input-form').style.display='none';
+    document.getElementById('no-site-msg').style.display='block';
+    selectedSite=null;
+    await loadAdminData();
+    await renderPreview(currentScope);
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    showToast('❌ 제출 실패. 네트워크를 확인하세요.');
+  }
+}
+
+function clearForm() {
+  SECS.forEach(s=>{ const ta=document.getElementById(`sf-${s.n}`);if(ta)ta.value=''; });
+  document.getElementById('submitter-name').value='';
+  document.getElementById('wknd-note').value='';
+  ['sat','sun'].forEach(day=>{
+    document.getElementById(`${day}-names`).value='';
+    document.getElementById(`${day}-holiday`).checked=false;
+    document.getElementById(`${day}-input-area`).style.display='';
+    document.getElementById(`${day}-preview`).innerHTML='';
+  });
+  initWeekendDates();
+}
+
+/* ============================================================
+   ADMIN
+   ============================================================ */
+async function loadAdminData() {
+  document.getElementById('admin-week-label').textContent = currentWeek.label;
+  document.getElementById('wknd-week-label').textContent = currentWeek.label;
+  const reports = await supa('GET',`reports?week_end=eq.${currentWeek.week_end}&select=*`);
+  allReports = reports||[];
+  updateStats();
+  renderAdminList();
+  renderWeekendSummary();
+}
+
+function renderAdminList() {
+  const list = document.getElementById('admin-list'); list.innerHTML='';
+  const submittedIds = new Set(allReports.map(r=>r.site_id));
+
+  allSites.forEach(site=>{
+    if(adminFilter==='harbor'&&site.division!=='harbor')return;
+    if(adminFilter==='ground'&&site.division!=='ground')return;
+    if(adminFilter==='enc'&&site.division!=='enc')return;
+    const sub=submittedIds.has(site.id);
+    if(adminFilter==='missing'&&sub)return;
+    const rep=allReports.find(r=>r.site_id===site.id);
+
+    let hasWknd=false,wkndSummary='';
+    if(rep?.weekend_workers){
+      try{
+        const ww=JSON.parse(rep.weekend_workers);
+        const satN=(ww.sat?.holiday)?'휴무':(ww.sat?.names?.length||0)+'명';
+        const sunN=(ww.sun?.holiday)?'휴무':(ww.sun?.names?.length||0)+'명';
+        const satCnt=ww.sat?.holiday?0:(ww.sat?.names?.length||0);
+        const sunCnt=ww.sun?.holiday?0:(ww.sun?.names?.length||0);
+        if(satCnt>0||sunCnt>0){hasWknd=true;wkndSummary=`토${satN}/일${sunN}`;}
+      }catch(e){}
+    }
+    if(adminFilter==='wknd'&&!hasWknd)return;
+
+    const divLabel={harbor:'항만',ground:'지반',enc:'이앤씨'}[site.division]||'';
+    const divCls={harbor:'h',ground:'g',enc:'e'}[site.division]||'';
+    const subTime=rep?new Date(rep.submitted_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+    const subBy=rep?.submitted_by?` · ${rep.submitted_by}`:'';
+
+    const row=document.createElement('div');row.className='sr';
+    row.innerHTML=`<div class="sd ${sub?'ok':'mis'}"></div>
+    <div class="si">
+      <div class="sn">${site.name} (${site.id})
+        <span class="div-badge ${divCls}">${divLabel}</span>
+        ${hasWknd?`<span class="wknd-tag">주말 ${wkndSummary}</span>`:''}
+      </div>
+      <div class="sb2">${sub?`${subTime}${subBy}`:'미제출 · 마감 금요일 18:00'}</div>
+    </div>
+    <span class="sbg ${sub?'ok':'mis'}">${sub?'제출완료':'미제출'}</span>`;
+    list.appendChild(row);
+  });
+
+  if(!list.children.length){
+    list.innerHTML='<div class="es" style="padding:18px;"><div class="ed">해당 조건의 현장이 없습니다</div></div>';
+  }
+}
+
+function updateStats() {
+  const sub=new Set(allReports.map(r=>r.site_id)).size;
+  let totalWknd=0;
+  allReports.forEach(r=>{
+    if(!r.weekend_workers)return;
+    try{const ww=JSON.parse(r.weekend_workers);
+    totalWknd+=(ww.sat?.names?.length||0)+(ww.sun?.names?.length||0);}catch(e){}
+  });
+  document.getElementById('s-total').textContent=allSites.length;
+  document.getElementById('s-sub').textContent=sub;
+  document.getElementById('s-mis').textContent=allSites.length-sub;
+  document.getElementById('s-wknd').textContent=totalWknd;
+}
+
+function renderWeekendSummary() {
+  const dl=document.getElementById('wknd-detail-list');
+  let siteCnt=0,satCnt=0,sunCnt=0,html='';
+
+  allReports.forEach(rep=>{
+    if(!rep.weekend_workers)return;
+    let ww;try{ww=JSON.parse(rep.weekend_workers);}catch{return;}
+    const sat=ww.sat||{},sun=ww.sun||{};
+    const satNames=sat.names||[],sunNames=sun.names||[];
+    const hasActivity=sat.holiday||sun.holiday||satNames.length>0||sunNames.length>0;
+    if(!hasActivity)return;
+    siteCnt++;
+    satCnt+=satNames.length;
+    sunCnt+=sunNames.length;
+    const site=allSites.find(s=>s.id===rep.site_id);
+    const siteName=site?`${site.name}`:`현장 ${rep.site_id}`;
+    const divLabel={harbor:'항만',ground:'지반',enc:'이앤씨'}[site?.division]||'';
+    const divCls={harbor:'h',ground:'g',enc:'e'}[site?.division]||'';
+    const note=rep.wknd_note||'';
+
+    const satLabel=sat.dateLabel?`토요일 (${sat.dateLabel})`:(sat.date?`토요일 (${sat.date})`:'토요일');
+    const sunLabel=sun.dateLabel?`일요일 (${sun.dateLabel})`:(sun.date?`일요일 (${sun.date})`:'일요일');
+    const totalPeople=satNames.length+sunNames.length;
+
+    html+=`<div class="ws-site-row">
+    <div class="ws-site-hd" onclick="toggleWsDetail('ws-${rep.site_id}')">
+      <span class="ws-site-name">${siteName} (${rep.site_id})</span>
+      <span class="div-badge ${divCls}" style="font-size:10px;">${divLabel}</span>
+      <span class="ws-worker-count">${totalPeople>0?`총 ${totalPeople}명`:'휴무'} ▾</span>
+    </div>
+    <div class="ws-detail" id="ws-${rep.site_id}">`;
+
+    // 토요일
+    html+=`<div class="ws-day-block"><div class="ws-day-title">${satLabel}</div>`;
+    if(sat.holiday){html+=`<div class="ws-holiday">🚫 현장 휴무</div>`;}
+    else if(satNames.length){html+=`<div class="ws-name-list">${satNames.map(n=>`<span class="ws-name-item">${eh(n)}</span>`).join('')}</div>`;}
+    else{html+=`<div class="ws-no-data">근무자 없음</div>`;}
+    html+=`</div>`;
+
+    // 일요일
+    html+=`<div class="ws-day-block"><div class="ws-day-title">${sunLabel}</div>`;
+    if(sun.holiday){html+=`<div class="ws-holiday">🚫 현장 휴무</div>`;}
+    else if(sunNames.length){html+=`<div class="ws-name-list">${sunNames.map(n=>`<span class="ws-name-item">${eh(n)}</span>`).join('')}</div>`;}
+    else{html+=`<div class="ws-no-data">근무자 없음</div>`;}
+    html+=`</div>`;
+
+    if(note)html+=`<div class="ws-note">📌 ${eh(note)}</div>`;
+    html+=`</div></div>`;
+  });
+
+  if(!html)html='<div class="es" style="padding:16px;"><div class="ed">이번 주 주말근무 신청 현장이 없습니다</div></div>';
+  document.getElementById('ws-site-cnt').textContent=siteCnt;
+  document.getElementById('ws-sat-cnt').textContent=satCnt;
+  document.getElementById('ws-sun-cnt').textContent=sunCnt;
+  dl.innerHTML=html;
+}
+
+function toggleWsDetail(id){const el=document.getElementById(id);if(el)el.classList.toggle('open');}
+function filterAdmin(t,el){adminFilter=t;document.querySelectorAll('.fp').forEach(p=>p.classList.remove('on'));el.classList.add('on');renderAdminList();}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+function onSrType(){
+  const t=document.getElementById('srType').value;
+  document.getElementById('sg-from').style.display=t==='period'?'':'none';
+  document.getElementById('sg-to').style.display=t==='period'?'':'none';
+  document.getElementById('sg-month').style.display=t==='month'?'':'none';
+  document.getElementById('sg-site').style.display=t==='site'?'':'none';
+}
+
+async function doSearch(){
+  const type=document.getElementById('srType').value;
+  const divF=document.getElementById('srDiv').value;
+  const kw=document.getElementById('srKw').value.trim();
+  let from='2026-01-01',to='2026-12-31';
+  if(type==='period'){from=document.getElementById('srFrom').value;to=document.getElementById('srTo').value;}
+  else if(type==='month'){const m=document.getElementById('srMonth').value;from=m+'-01';to=m+'-31';}
+  const siteF=type==='site'?document.getElementById('srSite').value:'';
+
+  const area=document.getElementById('search-results');
+  area.innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-text">검색 중...</div></div>';
+
+  let q=`reports?week_end=gte.${from}&week_end=lte.${to}&order=week_end.desc&select=*`;
+  if(siteF)q+=`&site_id=eq.${siteF}`;
+  let rows=await supa('GET',q)||[];
+  if(divF!=='all'){const ids=allSites.filter(s=>s.division===divF).map(s=>s.id);rows=rows.filter(r=>ids.includes(r.site_id));}
+  if(kw)rows=rows.filter(r=>[r.sec1,r.sec2,r.sec3,r.sec4,r.sec5].some(v=>v&&v.toLowerCase().includes(kw.toLowerCase())));
+
+  if(!rows.length){area.innerHTML='<div class="es"><div class="ei">🔍</div><div class="et">검색 결과가 없습니다</div></div>';return;}
+  let html=`<div style="font-size:12px;font-weight:700;color:var(--tm);margin-bottom:8px;">검색결과 ${rows.length}건</div>`;
+  rows.forEach(r=>{
+    const site=allSites.find(s=>s.id===r.site_id);
+    const sn=site?`${site.name} (${r.site_id})`:r.site_id;
+    const dl={harbor:'항만',ground:'지반',enc:'이앤씨'}[site?.division]||'';
+    html+=`<div class="ri"><div class="rih"><span class="rin">${sn}</span><span style="font-size:11px;color:var(--tm);">${dl}</span><span class="riwt">${r.week_end}</span></div><div class="rib">`;
+    SECS.forEach(sec=>{
+      const ct=r[`sec${sec.n}`]||'';
+      if(ct.trim()){const hd=kw?ct.replace(new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark class="hl">${m}</mark>`):eh(ct);
+      html+=`<div class="rs"><div class="rst">${sec.n}. ${sec.t}</div><div class="rsc">${kw?hd:eh(ct)}</div></div>`;}
+    });
+    html+=`</div></div>`;
+  });
+  area.innerHTML=html;
+  area.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function resetSearch(){
+  document.getElementById('srType').value='period';
+  document.getElementById('srFrom').value='2026-01-01';
+  document.getElementById('srTo').value='2026-04-11';
+  document.getElementById('srDiv').value='all';
+  document.getElementById('srKw').value='';
+  onSrType();
+  document.getElementById('search-results').innerHTML='';
+}
+
+/* ============================================================
+   PREVIEW & PRINT
+   ============================================================ */
+function setScope(s,el){
+  currentScope=s;
+  document.querySelectorAll('.scb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderPreview(s);
+}
+
+async function renderPreview(scope){
+  const labels={all:'전체 현장',harbor:'항만 부문',ground:'지반 부문',enc:'이앤씨 부문',wknd:'주말근무자 집계'};
+  document.getElementById('pv-title').textContent=`현장별 주요 현안사항 보고 — ${labels[scope]||'전체 현장'}`;
+  document.getElementById('pv-meta').textContent=currentWeek?currentWeek.label:'';
+
+  const wrap=document.getElementById('pv-table');
+  wrap.innerHTML='<div class="loading"><div class="spinner"></div><div class="loading-text">불러오는 중...</div></div>';
+
+  const currReps=await supa('GET',`reports?week_end=eq.${currentWeek.week_end}&select=*`)||[];
+  let prevReps=[];
+  if(currentWeek.prev_week)prevReps=await supa('GET',`reports?week_end=eq.${currentWeek.prev_week}&select=*`)||[];
+
+  const currMap={},prevMap={};
+  currReps.forEach(r=>currMap[r.site_id]=r);
+  prevReps.forEach(r=>prevMap[r.site_id]=r);
+
+  if(scope==='wknd'){renderWeekendPrintTable(currMap,wrap);return;}
+
+  let sites=allSites;
+  if(scope==='harbor')sites=allSites.filter(s=>s.division==='harbor');
+  else if(scope==='ground')sites=allSites.filter(s=>s.division==='ground');
+  else if(scope==='enc')sites=allSites.filter(s=>s.division==='enc');
+  document.getElementById('pv-info').textContent=`${sites.length}개 현장`;
+
+  const buildGroup=(grpSites,title,isEnc=false)=>{
+    if(!grpSites.length)return'';
+    const glrCls=isEnc?'glr glr-enc':'glr';
+    let h=`<div class="${glrCls}">▶ ${title} (${grpSites.length}개 현장)</div>
+    <table class="rt"><thead><tr>
+    <th style="min-width:75px;">현장명</th><th style="min-width:40px;">구분</th>
+    <th style="min-width:150px;">1. 인원·장비투입</th>
+    <th style="min-width:110px;">2. 공정지연</th>
+    <th style="min-width:120px;">3. 계약변경</th>
+    <th style="min-width:100px;">4. 민원/인허가</th>
+    <th style="min-width:110px;">5. 기타의견</th>
+    </tr></thead><tbody>`;
+    grpSites.forEach(site=>{
+      const pr=prevMap[site.id],cr=currMap[site.id];
+      const pShort=currentWeek.prev_week?currentWeek.prev_week.slice(5).replace('-','.'):'';
+      const cShort=currentWeek.week_end.slice(5).replace('-','.');
+      h+=`<tr class="prow"><td class="sc-col" rowspan="2">${site.name}<br><span style="font-size:8px;font-weight:400;color:#888;">(${site.id})</span></td>
+      <td style="text-align:center;padding:4px;"><span class="wtg p">전주<br>~${pShort}</span></td>`;
+      SECS.forEach(s=>{const c=pr?(pr[`sec${s.n}`]||''):'';h+=`<td>${c.trim()?eh(c):'<span class="ec">-</span>'}</td>`;});
+      h+=`</tr><tr class="crow"><td style="text-align:center;padding:4px;"><span class="wtg c">금주<br>~${cShort}</span></td>`;
+      SECS.forEach(s=>{const c=cr?(cr[`sec${s.n}`]||''):'';
+        h+=cr?`<td>${c.trim()?eh(c):'<span class="ec">-</span>'}</td>`:`<td class="mc"><span class="ec">미제출</span></td>`;
+      });
+      h+=`</tr>`;
+    });
+    return h+`</tbody></table>`;
+  };
+
+  let html='';
+  if(scope==='all'){
+    html+=buildGroup(allSites.filter(s=>s.division==='harbor'),'항만 부문');
+    html+=`<div style="height:8px;background:var(--bg);"></div>`;
+    html+=buildGroup(allSites.filter(s=>s.division==='ground'),'지반 부문');
+    html+=`<div style="height:8px;background:var(--bg);"></div>`;
+    html+=buildGroup(allSites.filter(s=>s.division==='enc'),'이앤씨 부문',true);
+  } else if(scope==='enc'){html+=buildGroup(sites,'이앤씨 부문',true);}
+  else{html+=buildGroup(sites,labels[scope]);}
+  wrap.innerHTML=html;
+}
+
+function renderWeekendPrintTable(currMap,wrap){
+  const cShort=currentWeek.week_end.slice(5).replace('-','.');
+  let html=`<div class="glr-wk">▶ 주말근무자 집계 — ${currentWeek.label} (~${cShort})</div>
+  <table class="rt">
+  <thead class="wt-header"><tr>
+  <th style="min-width:80px;">현장명</th><th style="min-width:42px;">부문</th>
+  <th style="min-width:110px;">구분 / 날짜</th>
+  <th colspan="3" style="min-width:200px;">근무자 명단</th>
+  <th style="min-width:120px;">특이사항</th>
+  </tr></thead><tbody>`;
+
+  let hasAny=false;
+  allSites.forEach(site=>{
+    const rep=currMap[site.id];
+    if(!rep?.weekend_workers)return;
+    let ww;try{ww=JSON.parse(rep.weekend_workers);}catch{return;}
+    const sat=ww.sat||{},sun=ww.sun||{};
+    const satNames=sat.names||[],sunNames=sun.names||[];
+    const hasData=sat.holiday||sun.holiday||satNames.length>0||sunNames.length>0;
+    if(!hasData)return;
+    hasAny=true;
+    const divLabel={harbor:'항만',ground:'지반',enc:'이앤씨'}[site.division]||'';
+    const note=rep.wknd_note||'';
+    const satLabel=sat.dateLabel?`토요일 (${sat.dateLabel})`:(sat.date?`토요일 (${sat.date})`:'토요일');
+    const sunLabel=sun.dateLabel?`일요일 (${sun.dateLabel})`:(sun.date?`일요일 (${sun.date})`:'일요일');
+    const satContent=sat.holiday?'🚫 현장 휴무':satNames.join(', ')||'근무자 없음';
+    const sunContent=sun.holiday?'🚫 현장 휴무':sunNames.join(', ')||'근무자 없음';
+
+    html+=`<tr>
+    <td class="sc-col" rowspan="2">${site.name}<br><span style="font-size:8px;font-weight:400;color:#888;">(${site.id})</span></td>
+    <td style="text-align:center;font-size:10px;" rowspan="2">${divLabel}</td>
+    <td style="font-weight:600;font-size:10px;color:var(--pu);">${satLabel}</td>
+    <td colspan="3" style="${sat.holiday?'color:var(--ec);font-weight:600;':''}">${eh(satContent)}</td>
+    <td rowspan="2">${eh(note)}</td>
+    </tr>
+    <tr>
+    <td style="font-weight:600;font-size:10px;color:var(--pu);">${sunLabel}</td>
+    <td colspan="3" style="${sun.holiday?'color:var(--ec);font-weight:600;':''}">${eh(sunContent)}</td>
+    </tr>`;
+  });
+
+  if(!hasAny)html+=`<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--tl);">이번 주 주말근무 신청 현장이 없습니다</td></tr>`;
+  html+=`</tbody></table>`;
+  const wkndSites=Object.keys(currMap).filter(id=>{
+    try{const ww=JSON.parse(currMap[id].weekend_workers||'{}');
+    return ww.sat?.holiday||ww.sun?.holiday||(ww.sat?.names?.length||0)>0||(ww.sun?.names?.length||0)>0;}catch{return false;}
+  }).length;
+  document.getElementById('pv-info').textContent=`주말근무 신청 ${wkndSites}개 현장`;
+  wrap.innerHTML=html;
+}
+
+function doPDF(){showToast('인쇄 → "PDF로 저장" 선택하세요');setTimeout(()=>window.print(),400);}
+
+/* ============================================================
+   ADMIN MANAGEMENT
+   ============================================================ */
+function openAdminLogin(){
+  if(isAdmin){openAdminPanel();return;}
+  document.getElementById('admin-pw-inp').value='';
+  document.getElementById('login-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('admin-pw-inp').focus(),200);
+}
+
+async function checkPW(){
+  const pw=document.getElementById('admin-pw-inp').value;
+  const settings=await supa('GET','settings?key=eq.admin_password&select=*');
+  const correct=settings&&settings.length?settings[0].value:'5230';
+  if(pw===correct){isAdmin=true;closeModal('login-modal');openAdminPanel();}
+  else{showToast('❌ 비밀번호가 틀렸습니다');document.getElementById('admin-pw-inp').value='';document.getElementById('admin-pw-inp').focus();}
+}
+
+function openAdminPanel(){
+  const body=document.getElementById('admin-modal-body');
+  body.innerHTML=`
+  <div style="margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:700;color:var(--pr);margin-bottom:10px;">📍 현장 추가</div>
+    <div class="adm-field"><div class="adm-lbl">현장 코드 (영문 4~6자)</div>
+      <input type="text" class="adm-inp" id="new-id" placeholder="XXXX" maxlength="6" style="text-transform:uppercase;"></div>
+    <div class="adm-field"><div class="adm-lbl">현장명</div>
+      <input type="text" class="adm-inp" id="new-name" placeholder="예) 부산신항 3공구"></div>
+    <div class="adm-field"><div class="adm-lbl">부문</div>
+      <select class="sel" id="new-div" style="width:100%;">
+        <option value="harbor">항만</option><option value="ground">지반</option><option value="enc">이앤씨</option>
+      </select></div>
+    <button class="adm-btn" style="background:var(--pr);color:#fff;border-color:var(--pr);" onclick="addSite()">+ 현장 추가</button>
+  </div>
+  <div style="margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:700;color:var(--pr);margin-bottom:10px;">📅 주차 설정</div>
+    <div class="adm-field"><div class="adm-lbl">주차 라벨</div><input type="text" class="adm-inp" id="wk-label" value="${currentWeek?.label||''}"></div>
+    <div class="adm-field"><div class="adm-lbl">금주 마감일</div><input type="date" class="adm-inp" id="wk-end" value="${currentWeek?.week_end||''}"></div>
+    <div class="adm-field"><div class="adm-lbl">전주 마감일</div><input type="date" class="adm-inp" id="wk-prev" value="${currentWeek?.prev_week||''}"></div>
+    <button class="adm-btn" style="background:var(--pr);color:#fff;border-color:var(--pr);" onclick="updateWeek()">주차 업데이트</button>
+  </div>
+  <div>
+    <div style="font-size:13px;font-weight:700;color:var(--pr);margin-bottom:8px;">현재 현장 (${allSites.length}개소)</div>
+    <div>${allSites.map(s=>{
+      const dc={harbor:'h',ground:'g',enc:'e'}[s.division]||'';
+      const dl={harbor:'항만',ground:'지반',enc:'이앤씨'}[s.division]||'';
+      return`<div class="sla-row">
+      <span class="sla-name">${s.name}</span>
+      <span class="sla-code">${s.id}</span>
+      <span class="sla-div ${dc}">${dl}</span>
+      <button class="del-btn" onclick="deleteSite('${s.id}','${s.name}')">삭제</button>
+      </div>`;}).join('')}</div>
+  </div>`;
+  document.getElementById('admin-modal').classList.add('open');
+}
+
+async function addSite(){
+  const id=document.getElementById('new-id').value.trim().toUpperCase();
+  const name=document.getElementById('new-name').value.trim();
+  const div=document.getElementById('new-div').value;
+  if(!id||!name){showToast('코드와 현장명을 입력하세요');return;}
+  if(allSites.find(s=>s.id===id)){showToast('이미 존재하는 코드입니다');return;}
+  const maxOrder=Math.max(...allSites.filter(s=>s.division===div).map(s=>s.sort_order||0),0);
+  const res=await supa('POST','sites',{id,name,division:div,sort_order:maxOrder+1,is_active:true});
+  if(res){allSites.push({id,name,division:div,sort_order:maxOrder+1});renderChips();populateSiteSelect();showToast(`✓ ${name} 추가 완료`);closeModal('admin-modal');await loadAdminData();}
+  else showToast('❌ 추가 실패');
+}
+
+async function deleteSite(id,name){
+  if(!confirm(`"${name}" 현장을 비활성화하시겠습니까?`))return;
+  await supa('PATCH',`sites?id=eq.${id}`,{is_active:false});
+  allSites=allSites.filter(s=>s.id!==id);renderChips();showToast(`${name} 비활성화됨`);closeModal('admin-modal');await loadAdminData();
+}
+
+async function updateWeek(){
+  const label=document.getElementById('wk-label').value.trim();
+  const wEnd=document.getElementById('wk-end').value;
+  const wPrev=document.getElementById('wk-prev').value;
+  if(!label||!wEnd){showToast('라벨과 금주 마감일을 입력하세요');return;}
+  await supa('PATCH','weeks?is_current=eq.true',{is_current:false});
+  await supa('POST','weeks',{label,week_end:wEnd,prev_week:wPrev||null,is_current:true});
+  currentWeek={label,week_end:wEnd,prev_week:wPrev||null};
+  showToast(`✓ 주차가 "${label}"로 변경됐습니다`);closeModal('admin-modal');await loadAdminData();await renderPreview(currentScope);
+}
+
+/* ============================================================
+   NAV / UTILS
+   ============================================================ */
+function showSc(name){
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`sc-${name}`).classList.add('on');
+  document.getElementById(`nb-${name}`).classList.add('on');
+  const m={field:'현장 입력',admin:'본사 현황',print:'출력·검색'};
+  document.getElementById('hdMode').textContent=m[name]||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='admin')loadAdminData();
+  if(name==='print')renderPreview(currentScope);
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function eh(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+initWeekendDates();
+init();
+</script>
+</body>
+</html>
